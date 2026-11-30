@@ -812,6 +812,40 @@ body.editor-studio.immersive:not(.published) .preview-restart{left:24px;backgrou
 .notes-new-body input,.notes-new-body textarea{border:0;background:none;outline:0;width:100%;color:#1c1c1e}
 .notes-new-body input{font-size:21px;font-weight:700}
 .notes-new-body textarea{flex:1;font-size:16px;resize:none;line-height:1.5}
+
+#screen .wx-chat-list .app-head{display:flex!important;position:relative;height:46px;min-height:46px;justify-content:center}
+#screen .wx-chat-list .app-head>b{position:absolute;left:50%;transform:translateX(-50%);display:block}
+#screen .wx-chat-list .app-head>button{display:none}
+#screen .wx-chat-list .app-head>span{right:8px;width:auto;display:flex;gap:0}
+#screen .wx-chat-list .app-head>span button{width:38px;height:44px;background:transparent}
+#screen .wx-chat-list .wx-search[hidden]{display:none!important}
+
+.directory-links button{width:100%;height:55px;padding:0 16px;display:flex;align-items:center;gap:16px;border:0;border-radius:0;background:white;text-align:left}
+.directory-links i{width:40px;height:40px;border-radius:5px;color:white;display:grid;place-items:center;font: bold 22px sans-serif}
+.directory-links span{flex:1;line-height:55px;font-size:17px;color:#171717;border-bottom:1px solid #eee}
+.directory-heading{padding:7px 16px;background:#ededed;color:#777;font-size:13px}
+.directory-index{position:absolute;right:1px;top:22%;bottom:88px;display:flex;flex-direction:column;z-index:3}
+.directory-index button{flex:1;min-height:0;width:21px;border:0;padding:0;background:transparent;color:#222;font:11px/1 sans-serif}
+.directory-index button:disabled{opacity:.75}
+
+#screen .wx-own-page{background:white!important}
+#screen .wx-own-page .app-head{display:none!important}
+#screen .wx-own-page .wx-main{background:#ededed}
+.own-card{background:white;padding:42px 18px 23px 24px;display:grid;grid-template-columns:62px minmax(0,1fr) 22px;gap:15px;align-items:start}
+.own-card>.wx-avatar{width:62px;height:62px;border-radius:7px}
+.own-card button{background:none;border:0;padding:0}
+.own-card .own-name{font-size:22px;font-weight:650;color:#171717}
+.own-card p{margin:10px 0 14px;color:#777;overflow-wrap:anywhere}
+.own-card .own-code{color:#65708b}
+.own-pills{display:flex;gap:7px;flex-wrap:wrap}
+.own-pills button{border:1px solid #ccc;border-radius:20px;padding:2px 8px;color:#777;font-size:13px}
+.own-row{width:100%;height:55px;display:flex;align-items:center;gap:18px;padding:0 18px;border:0;border-radius:0;background:white;color:#171717;text-align:left}
+.own-row svg{width:21px;height:21px}
+.own-row span{flex:1;font-size:17px}
+.own-row i{font:24px sans-serif;color:#bbb}
+.own-row+.own-row:not(.own-group){background:linear-gradient(#eee,#eee) 55px 0 / 100% 1px no-repeat,white}
+.own-group{margin-top:8px}
+[data-chat-index] .wx-avatar{pointer-events:none}
 </style>
 <script id="studioScript">const $ = selector => document.querySelector(selector);
 let photoWidgetSource='',photoWidgetPage=null;
@@ -1402,7 +1436,30 @@ const storySchemas={
 };
 const baseNormalize=normalizeProject;
 normalizeProject=function(input){const out=baseNormalize(input);if(input.story&&typeof input.story==='object'){out.story={};for(const [key,schema] of Object.entries(storySchemas)){out.story[key]=(Array.isArray(input.story[key])?input.story[key]:[]).slice(0,500).map(row=>Object.fromEntries(schema.fields.map(([f,,type])=>[f,type==='check'?!!row?.[f]:String(row?.[f]??'').slice(0,10000)])))}migrateStoryData(input,out);out.story.avatars=(Array.isArray(input.story.avatars)?input.story.avatars:[]).filter(imageData).slice(0,300);out.story.momentsCover=/^\d{1,4}$/.test(String(input.story.momentsCover??''))?String(input.story.momentsCover):''}return out};
-function migrateStoryData(input,out){if(!input.story||typeof input.story!=='object'||!out.story)return;if(!Array.isArray(out.story.contacts))out.story.contacts=[];const checks=['starred','blocked','hideMoments','hideMine'];const keys=['name','remark','wxid','region','signature','tags','phone','source','avatar','videoName','friendPhoto','memo',...checks];(Array.isArray(input.story.chats)?input.story.chats:[]).forEach((row,i)=>{const chat=out.story.chats[i];if(!chat)return;const key=String(row.contact||row.name||'');chat.contact=key;if(key&&!row.group&&!out.story.contacts.some(c=>c.name===key)){const c={};for(const k of keys)c[k]=row[k]==null?(checks.includes(k)?false:''):row[k];if(!c.name)c.name=key;out.story.contacts.push(c)}})}
+function migrateStoryData(input,out){if(!input.story||typeof input.story!=='object'||!out.story)return;if(!Array.isArray(out.story.contacts))out.story.contacts=[];const checks=['starred','blocked','hideMoments','hideMine'];const keys=['name','remark','wxid','region','signature','tags','phone','source','avatar','videoName','friendPhoto','memo',...checks];(Array.isArray(input.story.chats)?input.story.chats:[]).forEach((row,i)=>{const chat=out.story.chats[i];if(!chat)return;const key=String(row.contact||row.name||'');chat.contact=key;if(key&&!row.group&&!out.story.contacts.some(c=>c.name===key)){const c={};for(const k of keys)c[k]=row[k]==null?(checks.includes(k)?false:''):row[k];if(!c.name)c.name=key;out.story.contacts.push(c)}});
+  const story=out.story;
+  const person=story.contacts.find(c=>c.name==='林间晚风');
+  if(!person || (person.remark && !['林间晚风','什么'].includes(person.remark))) return;
+  person.remark='什么';
+  const alias=story.contacts.find(c=>c.name==='什么');
+  if(alias){
+    for(const field of Object.keys(alias)) if(!person[field] && alias[field]) person[field]=alias[field];
+    story.contacts=story.contacts.filter(c=>c!==alias);
+  }
+  let direct=story.chats.find(c=>!c.group && c.contact===person.name);
+  story.chats=story.chats.filter(chat=>{
+    if(chat.group || chat.contact!=='什么') return true;
+    if(direct) return false;
+    chat.contact=person.name;
+    direct=chat;
+    return true;
+  });
+  const groupNamedAlias=story.chats.some(c=>c.group && wxChatKey(c)==='什么');
+  for(const message of story.chatLines){
+    if(!groupNamedAlias && message.chat==='什么') message.chat=person.name;
+    if(message.sender==='什么') message.sender=person.name;
+  }
+}
 function wxMe(){ensureStory();if(!state.story.profile[0])state.story.profile[0]={avatar:'',name:'我',wxid:'',signature:'',region:'',status:''};return state.story.profile[0]}
 function wxPersonRef(name){if(!name)return null;const me=state.story?.profile?.[0];if(me&&name===me.name)return me;return state.story?.contacts?.find(c=>c.name===name||c.remark===name)||null}
 function wxChatKey(r){return r?(r.contact||r.name||''):''}
@@ -1411,7 +1468,7 @@ function wxContactOfChat(i){const r=state.story.chats[i];return wxPersonRef(wxCh
 function wxChatIndexFor(name){ensureStory();let i=state.story.chats.findIndex(c=>wxChatKey(c)===name);if(i<0){state.story.chats.push({contact:name,members:'',tone:'',pinned:false,group:false,muted:false,unread:'',draft:'',announcement:'',chatBackground:'',reminder:false});save();i=state.story.chats.length-1}return i}
 function wxPersonByContact(ci){const c=state.story.contacts[ci];if(!c)return wxHome('contacts');wxPerson(wxChatIndexFor(c.name))}
 function storyImagePicker(row,key,multi){const list=state.story.avatars||[];const getSrc=n=>(list[Number(n)-1]||state.photos[Number(n)-1]||'');const wrap=document.createElement('div');const render=()=>{const vals=String(row[key]||'').split(/[,，、]/).map(s=>s.trim()).filter(Boolean);wrap.innerHTML=vals.map((n,ni)=>{const src=getSrc(n);return src?'<span style="position:relative;display:inline-block;margin:0 10px 8px 0"><img src="'+src+'" alt="图片" style="width:64px;height:64px;object-fit:cover;border-radius:8px;display:block"><button type="button" class="plain" data-delimg="'+ni+'" style="position:absolute;top:-7px;right:-7px;background:#fff;border-radius:50%;padding:0 6px;box-shadow:0 1px 3px #0003;font-size:11px;line-height:18px">✕</button></span>':''}).join('')+'<button type="button" class="plain" data-addimg="1">＋ 上传图片</button>'};render();wrap.onclick=e=>{if(e.target.dataset.addimg!=null){const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.multiple=!!multi;input.onchange=async()=>{try{const files=[...input.files];if(!files.length)return;for(const f of files){const img=await prepareImage(f,512);if(!Array.isArray(state.story.avatars))state.story.avatars=[];state.story.avatars.push(img);const vals=String(row[key]||'').split(/[,，、]/).map(s=>s.trim()).filter(Boolean);vals.push(String(state.story.avatars.length));row[key]=vals.join(',')}save();panel()}catch(err){toast(err.message)}};input.click()}if(e.target.dataset.delimg!=null){const vals=String(row[key]||'').split(/[,，、]/).map(s=>s.trim()).filter(Boolean);vals.splice(+e.target.dataset.delimg,1);row[key]=vals.join(',');save();panel()}};return wrap}
-function ensureStory(){if(state.story)return;state.story={avatars:[],contacts:[{name:state.contact,remark:state.contact,avatar:'',wxid:'',region:'',signature:'',tags:'',phone:'',source:'',videoName:'',friendPhoto:'',memo:'',starred:false,blocked:false,hideMoments:false,hideMine:false}],chats:[{contact:state.contact,members:'',tone:'自然、熟悉',pinned:true,group:false,muted:false,unread:'',draft:'',announcement:'',chatBackground:'',reminder:false}],profile:[{avatar:'',name:'我',wxid:'',signature:'',region:'',status:''}],chatLines:state.messages.map(m=>({chat:state.contact,sender:m.me?'我':state.contact,text:m.text,time:''})),memos:[{title:'夏日记事',kind:'碎碎念',text:state.notes,done:false}],events:[],calls:[],tracks:[],journal:[],searches:[]}}
+function ensureStory(){if(state.story)return;state.story={avatars:[],contacts:[{name:state.contact,remark:state.contact==='林间晚风'?'什么':state.contact,avatar:'',wxid:'',region:'',signature:'',tags:'',phone:'',source:'',videoName:'',friendPhoto:'',memo:'',starred:false,blocked:false,hideMoments:false,hideMine:false}],chats:[{contact:state.contact,members:'',tone:'自然、熟悉',pinned:true,group:false,muted:false,unread:'',draft:'',announcement:'',chatBackground:'',reminder:false}],profile:[{avatar:'',name:'我',wxid:'',signature:'',region:'',status:''}],chatLines:state.messages.map(m=>({chat:state.contact,sender:m.me?'我':state.contact,text:m.text,time:''})),memos:[{title:'夏日记事',kind:'碎碎念',text:state.notes,done:false}],events:[],calls:[],tracks:[],journal:[],searches:[]}}
 let storySection='contacts',storyApp='';const storyAppGroups=[['微信',['contacts','moments','profile']],['天气',[]],['备忘录',['memos']],['手记',['journal']],['电话',['calls']],['短信',[]],['音乐',['tracks']],['Safari',['searches']]];const originalPanel=panel;
 panel=function(){if(mode!=='content'){originalPanel();return}ensureStory();
 if(!storyApp){$('#panel').innerHTML='<div class="section-title">故事内容 <small>STORY EDITOR</small></div><p class="hint">先选择应用，再进入其中的细节模块填写。</p><div class="story-apps">'+storyAppGroups.map(([app,keys])=>'<button class="story-app" onclick="storyApp=&quot;'+app+'&quot;;storySection=&quot;'+keys[0]+'&quot;;panel()"><b>'+esc(app)+'</b><span>'+keys.map(k=>storySchemas[k]?storySchemas[k].label:k).join(' · ')+'</span><i>'+keys.reduce((a,k)=>a+(state.story[k]?state.story[k].length:0),0)+' 条记录</i></button>').join('')+'</div>';return}
@@ -1458,9 +1515,37 @@ storySchemas.favorites={label:'收藏',fields:[['title','标题'],['text','内�
 storySchemas.profile={label:'我',fields:[['avatar','头像（直接上传）'],['name','昵称'],['wxid','微信号'],['signature','签名'],['region','地区'],['status','状态']]};
 const enhancedEnsure=ensureStory;ensureStory=function(){enhancedEnsure();for(const k of Object.keys(storySchemas))if(!Array.isArray(state.story[k]))state.story[k]=[];if(!state.story.profile.length)state.story.profile.push({avatar:'',name:'我',wxid:'',signature:'',region:'',status:''})};ensureStory();
 const oldPreviewStory=previewStory;previewStory=function(){if(storySection==='moments'){wxMoments();return}if(storySection==='favorites'){wxFavorites();return}if(storySection==='profile'){wxHome('me');return}oldPreviewStory()};
-const baseStoryPanel=panel;panel=function(){baseStoryPanel();if(mode!=='content')return;document.querySelectorAll('[data-story]').forEach(el=>{const key=el.dataset.key;if(key==='type'){const select=document.createElement('select');select.dataset.story=el.dataset.story;select.dataset.key=key;['文字','图片','语音','引用','系统','转账','红包','文件','链接','位置','通话'].forEach(t=>{let o=new Option(t,t);o.selected=el.value===t;select.add(o)});select.oninput=()=>{state.story[storySection][+select.dataset.story].type=select.value;save();previewStory()};el.replaceWith(select)}});if(storySection==='chats'){document.querySelectorAll('[data-key="chatBackground"]').forEach(el=>{el.replaceWith(storyImagePicker(state.story.chats[+el.dataset.story],'chatBackground',false))})}if(storySection==='chats'){document.querySelectorAll('[data-key="contact"]').forEach(el=>{const select=document.createElement('select');select.add(new Option('（选择联系人）',''));state.story.contacts.forEach(c=>select.add(new Option(c.remark&&c.remark!==c.name?c.remark+'（'+c.name+'）':c.name,c.name)));select.value=el.value;select.onchange=()=>{state.story.chats[+el.dataset.story].contact=select.value;save();previewStory()};el.replaceWith(select)})}if(storySection==='chatLines'){document.querySelectorAll('[data-key="chat"]').forEach(el=>{const select=document.createElement('select');state.story.chats.forEach(r=>select.add(new Option(wxChatTitle(r),wxChatKey(r))));select.value=el.value;select.onchange=()=>{state.story.chatLines[+el.dataset.story].chat=select.value;save();previewStory()};el.replaceWith(select)})}if(storySection==='moments'){const meName=state.story.profile[0]?.name||'我',people=[...new Set([meName,...state.story.contacts.map(c=>c.name)])];document.querySelectorAll('[data-key="name"]').forEach(el=>{const select=document.createElement('select');select.add(new Option('（选择发布人）',''));people.forEach(p=>select.add(new Option(p+(p===meName?'（我）':''),p)));select.value=el.value;select.onchange=()=>{state.story.moments[+el.dataset.story].name=select.value;save();previewStory()};el.replaceWith(select)});document.querySelectorAll('[data-key="likes"]').forEach(el=>{const row=state.story.moments[+el.dataset.story],wrap=document.createElement('div');wrap.className='likes-picker';wrap.innerHTML=people.map(p=>'<label class="toggle-row" style="padding:3px 0">'+esc(p)+'<input type="checkbox" data-like="'+esc(p)+'" '+(String(row.likes||'').split('、').filter(Boolean).includes(p)?'checked':'')+'></label>').join('')||'<p class="hint">先在「联系人」中添加联系人</p>';wrap.onchange=e=>{if(!e.target.dataset.like)return;row.likes=[...wrap.querySelectorAll('input[data-like]:checked')].map(i=>i.dataset.like).join('、');save();previewStory()};el.replaceWith(wrap)});document.querySelectorAll('[data-key="comments"]').forEach(el=>{const row=state.story.moments[+el.dataset.story],wrap=document.createElement('div');wrap.className='comments-picker';const render=()=>{const lines=String(row.comments||'').split('\n').filter(l=>l.trim());wrap.innerHTML=lines.map((line,li)=>{const sep=line.indexOf('：'),who=sep>=0?line.slice(0,sep):meName,txt=sep>=0?line.slice(sep+1):line;return '<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><select data-cwho="'+li+'">'+people.map(p=>'<option value="'+esc(p)+'" '+(p===who?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select><input data-ctext="'+li+'" value="'+esc(txt)+'" placeholder="评论内容" style="flex:1;min-width:0"><button type="button" class="plain" data-cdel="'+li+'">删除</button></div>'}).join('')+'<button type="button" class="plain" data-cadd="1" style="margin-top:4px">＋ 添加评论</button>'};const collect=()=>{row.comments=[...wrap.querySelectorAll('select[data-cwho]')].map((s,li)=>s.value+'：'+((wrap.querySelector('input[data-ctext="'+li+'"]')||{}).value||'')).filter(l=>!l.endsWith('：'));save();previewStory()};wrap.onchange=e=>{if(e.target.dataset.cwho!=null||e.target.dataset.ctext!=null)collect()};wrap.onclick=e=>{const lines=()=>String(row.comments||'').split('\n').filter(l=>l.trim());if(e.target.dataset.cdel!=null){const ls=lines();ls.splice(+e.target.dataset.cdel,1);row.comments=ls.join('\n');save();render();previewStory()}if(e.target.dataset.cadd!=null){const ls=lines();ls.push(meName+'：');row.comments=ls.join('\n');save();render();previewStory()}};render();el.replaceWith(wrap)})}if(storySection==='contacts'||storySection==='profile'){const list=state.story.avatars||[];document.querySelectorAll('[data-key="avatar"]').forEach(el=>{const row=state.story[storySection][+el.dataset.story];const wrap=document.createElement('div');const src=list[Number(row.avatar)-1]||'';wrap.innerHTML=(src?'<img src="'+src+'" alt="头像预览" style="width:56px;height:56px;border-radius:10px;object-fit:cover;display:block;margin-bottom:6px">':'<p class="hint" style="margin:0 0 6px">还未设置头像</p>')+'<button type="button" class="plain" data-avatar-upload="1">上传头像</button>'+(row.avatar?' <button type="button" class="plain" data-avatar-clear="1">清除</button>':'');wrap.onclick=e=>{if(e.target.dataset.avatarUpload){const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.onchange=async()=>{const f=input.files[0];if(!f)return;try{const img=await prepareImage(f,512);if(!Array.isArray(state.story.avatars))state.story.avatars=[];state.story.avatars.push(img);row.avatar=String(state.story.avatars.length);save();panel()}catch(err){toast(err.message)}};input.click()}if(e.target.dataset.avatarClear){row.avatar='';save();panel()}};el.replaceWith(wrap)})}if(storySection==='contacts'){document.querySelectorAll('[data-key="friendPhoto"]').forEach(el=>{el.replaceWith(storyImagePicker(state.story.contacts[+el.dataset.story],'friendPhoto',false))})}if(storySection==='profile'){const addBtn=[...document.querySelectorAll('#panel button.primary')].find(b=>b.textContent.includes('添加'));if(addBtn)addBtn.remove()}const note=document.createElement('p');note.className='hint';note.textContent='微信联系人与「我」的资料会在微信聊天、微信通讯录、朋友圈中自动使用。';$('#panel').append(note)};
+const baseStoryPanel=panel;panel=function(){baseStoryPanel();if(mode!=='content')return;document.querySelectorAll('[data-story]').forEach(el=>{const key=el.dataset.key;if(key==='type'){const select=document.createElement('select');select.dataset.story=el.dataset.story;select.dataset.key=key;['文字','图片','语音','引用','系统','转账','红包','文件','链接','位置','通话'].forEach(t=>{let o=new Option(t,t);o.selected=el.value===t;select.add(o)});select.oninput=()=>{state.story[storySection][+select.dataset.story].type=select.value;save();previewStory()};el.replaceWith(select)}});if(storySection==='chats'){document.querySelectorAll('[data-key="chatBackground"]').forEach(el=>{el.replaceWith(storyImagePicker(state.story.chats[+el.dataset.story],'chatBackground',false))})}if(storySection==='chats'){document.querySelectorAll('[data-key="contact"]').forEach(el=>{const select=document.createElement('select');select.add(new Option('（选择联系人）',''));state.story.contacts.forEach(c=>select.add(new Option(c.remark&&c.remark!==c.name?c.remark+'（'+c.name+'）':c.name,c.name)));select.value=el.value;select.onchange=()=>{state.story.chats[+el.dataset.story].contact=select.value;save();previewStory()};el.replaceWith(select)})}if(storySection==='chatLines'){document.querySelectorAll('[data-key="chat"]').forEach(el=>{const select=document.createElement('select');state.story.chats.forEach(r=>select.add(new Option(wxChatTitle(r),wxChatKey(r))));select.value=el.value;select.onchange=()=>{state.story.chatLines[+el.dataset.story].chat=select.value;save();previewStory()};el.replaceWith(select)})}if(storySection==='moments'){const meName=state.story.profile[0]?.name||'我',people=[...new Set([meName,...state.story.contacts.map(c=>c.name)])];document.querySelectorAll('[data-key="name"]').forEach(el=>{const select=document.createElement('select');select.add(new Option('（选择发布人）',''));people.forEach(p=>select.add(new Option(p+(p===meName?'（我）':''),p)));select.value=el.value;select.onchange=()=>{state.story.moments[+el.dataset.story].name=select.value;save();previewStory()};el.replaceWith(select)});document.querySelectorAll('[data-key="likes"]').forEach(el=>{const row=state.story.moments[+el.dataset.story],wrap=document.createElement('div');wrap.className='likes-picker';wrap.innerHTML=people.map(p=>'<label class="toggle-row" style="padding:3px 0">'+esc(p)+'<input type="checkbox" data-like="'+esc(p)+'" '+(String(row.likes||'').split('、').filter(Boolean).includes(p)?'checked':'')+'></label>').join('')||'<p class="hint">先在「联系人」中添加联系人</p>';wrap.onchange=e=>{if(!e.target.dataset.like)return;row.likes=[...wrap.querySelectorAll('input[data-like]:checked')].map(i=>i.dataset.like).join('、');save();previewStory()};el.replaceWith(wrap)});document.querySelectorAll('[data-key="comments"]').forEach(el=>{const row=state.story.moments[+el.dataset.story],wrap=document.createElement('div');wrap.className='comments-picker';const render=()=>{const lines=String(row.comments||'').split('\n').filter(l=>l.trim());wrap.innerHTML=lines.map((line,li)=>{const sep=line.indexOf('：'),who=sep>=0?line.slice(0,sep):meName,txt=sep>=0?line.slice(sep+1):line;return '<div style="display:flex;gap:6px;align-items:center;margin:6px 0"><select data-cwho="'+li+'">'+people.map(p=>'<option value="'+esc(p)+'" '+(p===who?'selected':'')+'>'+esc(p)+'</option>').join('')+'</select><input data-ctext="'+li+'" value="'+esc(txt)+'" placeholder="评论内容" style="flex:1;min-width:0"><button type="button" class="plain" data-cdel="'+li+'">删除</button></div>'}).join('')+'<button type="button" class="plain" data-cadd="1" style="margin-top:4px">＋ 添加评论</button>'};const collect=()=>{row.comments=[...wrap.querySelectorAll('select[data-cwho]')].map((s,li)=>s.value+'：'+((wrap.querySelector('input[data-ctext="'+li+'"]')||{}).value||'')).filter(l=>!l.endsWith('：'));save();previewStory()};wrap.onchange=e=>{if(e.target.dataset.cwho!=null||e.target.dataset.ctext!=null)collect()};wrap.onclick=e=>{const lines=()=>String(row.comments||'').split('\n').filter(l=>l.trim());if(e.target.dataset.cdel!=null){const ls=lines();ls.splice(+e.target.dataset.cdel,1);row.comments=ls.join('\n');save();render();previewStory()}if(e.target.dataset.cadd!=null){const ls=lines();ls.push(meName+'：');row.comments=ls.join('\n');save();render();previewStory()}};render();el.replaceWith(wrap)})}if(storySection==='contacts'||storySection==='profile'){const list=state.story.avatars||[];document.querySelectorAll('[data-key="avatar"]').forEach(el=>{const row=state.story[storySection][+el.dataset.story];const wrap=document.createElement('div');const src=list[Number(row.avatar)-1]||'';wrap.innerHTML=(src?'<img src="'+src+'" alt="头像预览" style="width:56px;height:56px;border-radius:10px;object-fit:cover;display:block;margin-bottom:6px">':'<p class="hint" style="margin:0 0 6px">还未设置头像</p>')+'<button type="button" class="plain" data-avatar-upload="1">上传头像</button>'+(row.avatar?' <button type="button" class="plain" data-avatar-clear="1">清除</button>':'');wrap.onclick=e=>{if(e.target.dataset.avatarUpload){const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.onchange=async()=>{const f=input.files[0];if(!f)return;try{const img=await prepareImage(f,512);if(!Array.isArray(state.story.avatars))state.story.avatars=[];state.story.avatars.push(img);row.avatar=String(state.story.avatars.length);save();panel()}catch(err){toast(err.message)}};input.click()}if(e.target.dataset.avatarClear){row.avatar='';save();panel()}};el.replaceWith(wrap)})}if(storySection==='contacts'){
+  document.querySelectorAll('#panel .story-record').forEach((card,index)=>{
+    const contact=state.story.contacts[index];
+    const findChat=()=>state.story.chats.find(chat=>!chat.group && wxChatKey(chat)===contact.name);
+    const label=document.createElement('label');
+    label.className='toggle-row';
+    label.textContent='置顶聊天';
+    const toggle=document.createElement('input');
+    toggle.type='checkbox';
+    toggle.checked=!!findChat()?.pinned;
+    toggle.onchange=()=>{
+      if(!contact.name.trim()){
+        toggle.checked=false;
+        toast('请先填写联系人名称');
+        return;
+      }
+      let chat=findChat();
+      if(!chat && toggle.checked){
+        chat={contact:contact.name,group:false,members:'',draft:'',unread:''};
+        state.story.chats.push(chat);
+      }
+      if(chat) chat.pinned=toggle.checked;
+      save();
+      wxHome('chats');
+    };
+    label.append(toggle);
+    card.querySelector('summary').after(label);
+  });
+  document.querySelectorAll('[data-key="friendPhoto"]').forEach(el=>{el.replaceWith(storyImagePicker(state.story.contacts[+el.dataset.story],'friendPhoto',false))})}if(storySection==='profile'){const addBtn=[...document.querySelectorAll('#panel button.primary')].find(b=>b.textContent.includes('添加'));if(addBtn)addBtn.remove()}const note=document.createElement('p');note.className='hint';note.textContent='微信联系人与「我」的资料会在微信聊天、微信通讯录、朋友圈中自动使用。';$('#panel').append(note)};
 const previousRows=wxRows;wxRows=function(section,q){let html=previousRows(section,q);if(section==='chats')html=html.replace(/onclick="openStoryChat\((\d+)\)"/g,(full,i)=>full+' data-chat-index="'+i+'"');return html};
-const previousHome=wxHome;wxHome=function(section='chats',q=''){previousHome(section,q);document.querySelectorAll('[data-chat-index]').forEach(e=>{const r=state.story.chats[+e.dataset.chatIndex];if(r.unread&&Number(r.unread)>0){let badge=document.createElement('span');badge.className='wx-unread';badge.textContent=r.muted?'●':r.unread;e.append(badge)}if(r.draft){e.querySelector('p').textContent='[草稿] '+r.draft}e.oncontextmenu=ev=>{ev.preventDefault();wxPerson(+e.dataset.chatIndex)}});if(section==='me'){const p=state.story.profile[0];if(p){const node=$('.wx-profile');node.innerHTML=wxAvatar(p.name)+'<div><h3>'+esc(p.name)+'</h3><p>微信号：'+esc(p.wxid)+'</p><p>'+esc(p.status)+' · '+esc(p.signature)+'</p></div>'}}};
+const previousHome=wxHome;wxHome=function(section='chats',q=''){previousHome(section,q);document.querySelectorAll('[data-chat-index]').forEach(e=>{const r=state.story.chats[+e.dataset.chatIndex];if(r.unread&&Number(r.unread)>0){let badge=document.createElement('span');badge.className='wx-unread';badge.textContent=r.muted?'●':r.unread;e.append(badge)}if(r.draft){e.querySelector('p').textContent='[草稿] '+r.draft}e.oncontextmenu=ev=>ev.preventDefault()});if(section==='me'){const p=state.story.profile[0];if(p){const node=$('.wx-profile');node.innerHTML=wxAvatar(p.name)+'<div><h3>'+esc(p.name)+'</h3><p>微信号：'+esc(p.wxid)+'</p><p>'+esc(p.status)+' · '+esc(p.signature)+'</p></div>'}}};
 function wxMsgHtml(m){switch(m.type){case '图片':{let src=(state.story?.avatars||[])[Number(m.photo)-1]||state.photos[Number(m.photo)-1];return src?'<img src="'+src+'" class="wx-message-image" onclick="openPhoto('+(Number(m.photo)-1)+')" alt="聊天图片">':'[图片未添加]'}case '语音':return '<button class="wx-voice" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">◖))) '+esc(m.duration||'3')+'″</button><div hidden>'+esc(m.text)+'</div>';case '引用':return esc(m.text)+'<blockquote>'+esc(m.quote)+'</blockquote>';case '转账':case '红包':return '<div class="wx-money"><b>'+esc(m.type)+' '+esc(m.amount||'0.00')+'</b><p>'+esc(m.text)+'</p><small>'+esc(m.status||'待领取')+'</small></div>';case '文件':case '链接':case '位置':case '通话':return '<div class="wx-card"><b>'+esc(m.title||m.type)+'</b><p>'+esc(m.text)+'</p><small>'+esc(m.status||m.duration||'')+'</small></div>';default:return esc(m.text)}}
 let activeStoryChat=0,wxQuery='';
 openStoryChat=function(index,query=''){ensureStory();activeStoryChat=index;wxQuery=query;const r=state.story.chats[index];if(!r)return wxHome();const rows=state.story.chatLines.map((m,i)=>({...m,index:i})).filter(m=>m.chat===wxChatKey(r)&&(!query||m.text.includes(query)||String(m.sender).includes(query)));const app=showApp(wxChatTitle(r),'<div class="wx-chat-scroll">'+(r.announcement?'<button class="wx-announcement" onclick="wxPerson('+index+')">群公告：'+esc(r.announcement)+'</button>':'')+rows.map(m=>m.type==='系统'?'<div class="wx-time" '+(m.title==='时间标记'?'data-time-marker="'+m.index+'"':'')+'>'+esc(m.text)+'</div>':(m.time?'<div class="wx-time">'+esc(m.time)+'</div>':'')+'<div class="wx-message '+(m.sender==='我'?'mine':'')+'">'+wxAvatar(m.sender)+'<div class="wx-message-content">'+(r.group&&m.sender!=='我'?'<small>'+esc(m.sender)+'</small>':'')+'<div class="wx-bubble" tabindex="0" data-message="'+m.index+'">'+wxMsgHtml(m)+'</div></div></div>').join('')+(query&&!rows.length?'<div class="empty">没有匹配消息</div>':'')+'</div><div id="wxAttachments" hidden></div><form class="wx-compose"><button type="button" aria-label="更多消息类型" onclick="wxAttachments()">＋</button><input id="wxReply" autocomplete="off" aria-label="发送消息" value="'+esc(r.draft||'')+'"><button type="button" onclick="document.getElementById(\'wxReply\').value+=\'😊\'">☺</button><button type="submit">发送</button></form>','wx-app');app.querySelector('.app-head>button').onclick=()=>wxHome();app.querySelector('.app-head>span').innerHTML='<button onclick="wxPerson('+index+')">•••</button>';const input=$('#wxReply');input.oninput=()=>{r.draft=input.value;persistProject()};app.querySelector('form').onsubmit=e=>{e.preventDefault();if(!input.value.trim())return;r.draft='';wxSend('文字',input.value.trim())};app.querySelectorAll('[data-message]').forEach(el=>{el.oncontextmenu=e=>{e.preventDefault();wxMessageMenu(+el.dataset.message)};el.ondblclick=()=>wxMessageMenu(+el.dataset.message)});app.querySelector('.wx-chat-scroll').scrollTop=999999};
@@ -1538,7 +1623,94 @@ wxHome = function(section='chats', query='') {
   back.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>';
   back.setAttribute('aria-label', '返回手机桌面');
   back.onclick = () => setScreen('home');
+  if(section==='chats' || section==='contacts'){
+    app.classList.add('wx-chat-list');
+    const actions = app.querySelector('.app-head>span');
+    const search = document.createElement('button');
+    search.type = 'button';
+    search.setAttribute('aria-label','搜索聊天');
+    search.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>';
+    if(section==='contacts'){
+      actions.innerHTML='<button aria-label="通讯录菜单" onclick="wxQuickMenu()">⊕</button>';
+      buildContactDirectory(app);
+    }
+    actions.prepend(search);
+    const input = app.querySelector('#wxSearch');
+    const bar = input.closest('.wx-search');
+    bar.hidden = !query;
+    search.onclick = ()=>{bar.hidden=false;input.focus()};
+    actions.lastElementChild.setAttribute('aria-label','打开加号菜单');
+  }
 };
+function buildContactDirectory(app){
+  const results = app.querySelector('#wxResults');
+  const main = app.querySelector('.wx-main');
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const boundaries = Array.from('阿八嚓搭蛾发噶哈击喀垃妈拿哦啪期然撒塌挖昔压匝');
+  const initials = 'ABCDEFGHJKLMNOPQRSTWXYZ';
+  const compare = new Intl.Collator('zh-CN-u-co-pinyin').compare;
+  const entries = [
+    ['新的朋友','#fa9e38','♟'],['仅聊天的朋友','#faa33d','◉'],['群聊','#08bd68','♟♟'],
+    ['标签','#2983ce','◆'],['公众号','#198bea','◧'],['服务号','#12aff1','♦'],
+    ['企业微信联系人','#2983ce','☏'],['企业微信通知','#359ef1','☏']
+  ];
+  const person='<circle cx="11" cy="8" r="4"/><path d="M3 21v-2a8 8 0 0 1 16 0v2z"/>';
+  const bubble='<path d="M3 11a9 8 0 1 1 5 7l-5 3 1-6z" fill="none" stroke="white" stroke-width="2"/>';
+  const drawings=[person+'<circle cx="19" cy="15" r="4"/><path d="M17 15h4m-2-2v4" stroke="#fa9e38"/>',bubble+person.replace('<circle','<g transform="translate(5 3) scale(.6)"><circle')+'</g>',person+'<path d="M17 5q8 1 3 9 4 2 4 6h-3q0-6-5-8 4-3 1-7"/>','<path d="M2 13 13 2h8v8L10 22z"/><circle cx="17" cy="6" r="1.5" fill="#2983ce"/>','<path d="M2 4q8 1 9 7v10q-8-2-9-8zm20 0q-8 1-9 7v10q8-2 9-8z"/>','<path d="m1 12 5-9 6 9-6 9zm11 0 6-9 5 9-5 9z"/>',bubble,bubble];
+  const shortcuts = document.createElement('div');
+  shortcuts.className='directory-links';
+  entries.forEach(([label,color,icon],i)=>{
+    if(i===6) shortcuts.insertAdjacentHTML('beforeend','<div class="directory-heading">我的企业及企业联系人</div>');
+    const button=document.createElement('button');
+    button.innerHTML='<i style="background:'+color+'"><svg width="26" height="26" viewBox="0 0 24 24" fill="white" aria-hidden="true">'+drawings[i]+'</svg></i><span>'+label+'</span>';
+    button.onclick=()=>{
+      let content='';
+      if(label==='群聊') state.story.chats.forEach((chat,index)=>{if(chat.group) content+='<button class="wx-cell" onclick="document.querySelector(&quot;#modal&quot;).close();openStoryChat('+index+')">'+esc(chat.remark||chat.name)+'</button>'});
+      if(label==='标签') content=state.story.contacts.filter(c=>c.tags).map(c=>'<p>'+esc(c.remark||c.name)+' · '+esc(c.tags)+'</p>').join('');
+      modal('<h2>'+label+'</h2>'+(content||'<p>暂无记录</p>'));
+    };
+    shortcuts.append(button);
+  });
+  results.before(shortcuts);
+  const rail=document.createElement('aside');
+  rail.className='directory-index';
+  app.append(rail);
+  function groupRows(){
+    const sections=new Map();
+    for(const row of results.querySelectorAll('.wx-row')){
+      const name=row.querySelector('strong')?.textContent.trim()||'';
+      let key=name[0]?.toUpperCase()||'#';
+      if(/^[\u3400-\u9fff]/.test(name)){
+        let n=boundaries.length-1;
+        while(n>0 && compare(name[0],boundaries[n])<0)n--;
+        key=initials[n];
+      }
+      if(!alphabet.includes(key))key='#';
+      if(!sections.has(key)){
+        const heading=document.createElement('div');
+        heading.className='directory-heading';
+        heading.textContent=key;
+        sections.set(key,heading);
+        row.before(heading);
+      }
+    }
+    rail.replaceChildren();
+    for(const key of ['↑','☆',...alphabet,'#']){
+      const jump=document.createElement('button');
+      jump.textContent=key;
+      jump.disabled=key!=='↑'&&!sections.has(key);
+      jump.onclick=()=>key==='↑'?main.scrollTop=0:sections.get(key).scrollIntoView({block:'start'});
+      rail.append(jump);
+    }
+  }
+  groupRows();
+  const input=app.querySelector('#wxSearch');
+  input.oninput=()=>{
+    results.innerHTML=wxRows('contacts',input.value);
+    shortcuts.hidden=!!input.value;
+    groupRows();
+  };
+}
 const alignedWechatChat = openStoryChat;
 openStoryChat = function(index, query='') {
   alignedWechatChat(index, query);
@@ -1854,7 +2026,7 @@ function parseChatScript(text){
  return {rows,errors};
 }
 function chatRefresh(){save();panel();const i=state.story.chats.findIndex(c=>wxChatKey(c)===editedConversation);if(i>=0){page='home';openStoryChat(i)}}
-function chatNew(){modal('<h2>新建聊天</h2><form id="chatNewForm"><label class="field">对方名字<input name="name" required maxlength="60" placeholder="例如：男朋友"></label><button class="primary">创建聊天</button></form>');$('#chatNewForm').onsubmit=e=>{e.preventDefault();const name=e.target.elements.name.value.trim();if(!name)return;if(!state.story.contacts.some(c=>c.name===name))state.story.contacts.push({name,remark:'',avatar:''});wxChatIndexFor(name);editedConversation=name;$('#modal').close();chatRefresh()}}
+function chatNew(){modal('<h2>新建聊天</h2><form id="chatNewForm"><label class="field">对方名字<input name="name" required maxlength="60" placeholder="例如：男朋友"></label><button class="primary">创建聊天</button></form>');$('#chatNewForm').onsubmit=e=>{e.preventDefault();const typed=e.target.elements.name.value.trim();const name=state.story.contacts.find(c=>c.name===typed||c.remark===typed)?.name||typed;if(!name)return;if(!state.story.contacts.some(c=>c.name===name))state.story.contacts.push({name,remark:'',avatar:''});wxChatIndexFor(name);editedConversation=name;$('#modal').close();chatRefresh()}}
 function chatImport(){
  modal(`<h2>整段导入聊天</h2><p>粘贴对话，或选择 TXT / JSON。先预览，再导入，不覆盖已有消息。</p><label class="field">聊天记录文件<input id="chatTextFile" type="file" accept=".txt,.json,text/plain,application/json"></label><textarea id="chatScript" rows="9" aria-label="整段聊天文本" placeholder="[17:46] 我：到机场了\n男朋友：我来接你\n我：好呀！"></textarea><p class="hint">每条消息使用「名字：内容」；下一行没有名字时会接到上一条。时间可写为 [17:46]。不支持微信加密备份或截图识别。</p><button id="parseChat" class="primary">识别并预览</button><div id="chatParseResult"></div>`);
  $('#chatTextFile').onchange=async e=>{const f=e.target.files[0];if(f)$('#chatScript').value=await f.text()};
@@ -1865,7 +2037,7 @@ function chatImport(){
   if(state.story.chatLines.length+result.rows.length>500)throw Error('当前项目最多保存 500 条消息，请分项目导入');
   const names=[...new Set(result.rows.map(r=>r.sender))];
   $('#chatParseResult').innerHTML=`<h3>识别到 ${result.rows.length} 条消息 · ${names.length} 位人物</h3><label class="field">哪一位是我？<select id="importMe"><option value="">没有我（全部在左侧）</option>${names.map(n=>`<option ${n==='我'?'selected':''} value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><div style="max-height:220px;overflow:auto">${result.rows.map(r=>`<p><b>${esc(r.sender)}</b> <small>${esc(r.time)}</small><br>${esc(r.text)}</p>`).join('')}</div><button id="applyChatImport" class="primary">确认追加到当前聊天</button>`;
-  $('#applyChatImport').onclick=()=>{const me=$('#importMe').value;chatImportUndo=cloneProject(state.story);const imported=chatDraftImport.map(r=>({...r,chat:editedConversation,sender:r.sender===me?'我':r.sender}));state.story.chatLines.push(...imported);const others=[...new Set(imported.map(r=>r.sender).filter(n=>n!=='我'))];for(const name of others)if(!state.story.contacts.some(c=>c.name===name))state.story.contacts.push({name,remark:'',avatar:''});const chat=state.story.chats.find(c=>wxChatKey(c)===editedConversation);if(chat&&others.length>1){chat.group=true;chat.members=others.join('、')}$('#modal').close();chatRefresh();toast('已导入 '+imported.length+' 条消息，可撤销本次导入')};
+  $('#applyChatImport').onclick=()=>{const me=$('#importMe').value;chatImportUndo=cloneProject(state.story);const imported=chatDraftImport.map(r=>({...r,chat:editedConversation,sender:r.sender===me?'我':(state.story.contacts.find(c=>c.name===r.sender||c.remark===r.sender)?.name||r.sender)}));state.story.chatLines.push(...imported);const others=[...new Set(imported.map(r=>r.sender).filter(n=>n!=='我'))];for(const name of others)if(!state.story.contacts.some(c=>c.name===name))state.story.contacts.push({name,remark:'',avatar:''});const chat=state.story.chats.find(c=>wxChatKey(c)===editedConversation);if(chat&&others.length>1){chat.group=true;chat.members=others.join('、')}$('#modal').close();chatRefresh();toast('已导入 '+imported.length+' 条消息，可撤销本次导入')};
  }catch(e){$('#chatParseResult').textContent=e.message}};
 }
 function chatEditMessage(index){const row=state.story.chatLines[index];modal(`<h2>编辑消息</h2><form id="chatEditForm"><label class="field">发送者<input name="sender" required value="${esc(row.sender)}"></label><label class="field">时间<input name="time" value="${esc(row.time||'')}"></label><textarea name="text" required rows="5">${esc(row.text)}</textarea><button class="primary">保存</button></form>`);$('#chatEditForm').onsubmit=e=>{e.preventDefault();const f=e.target.elements;if(!f.sender.value.trim()||!f.text.value.trim())return;Object.assign(row,{sender:f.sender.value.trim(),time:f.time.value,text:f.text.value});$('#modal').close();chatRefresh()}}
@@ -2026,7 +2198,7 @@ function removeAppHomeNavigation(app){
  const action=back?.onclick?.toString()||'';
  const goesHome=!!back&&(/\bcloseApp\s*\(/.test(action)||/\bsetScreen\s*\(\s*['"]home['"]/.test(action)||/\bgoHome\s*\(/.test(action));
  if(!goesHome&&back?.getAttribute('aria-label')==='返回桌面')back.setAttribute('aria-label','返回上一页');
- if(goesHome){
+ if(goesHome && !app.classList.contains("wx-chat-list")){
   head.classList.add('home-navigation-removed');
   // WeChat's native menu remains available beside search without a new header row.
   if(app.classList.contains('wx-root')){
@@ -2338,7 +2510,45 @@ function renderSmsEditor(){
 const smsPanelBase=panel;
 panel=function(){if(mode==='content'&&storyApp==='短信'){renderSmsEditor();return}smsPanelBase();if(mode==='content'&&!storyApp){const card=[...$('#panel').querySelectorAll('.story-app')].find(b=>b.querySelector('b')?.textContent==='短信');if(card){card.querySelector('span').textContent='联系人 · 短信内容';card.querySelector('i').textContent=smsModel().threads.length+' 个会话'}}};
 const simplifiedMeHome=wxHome;
-wxHome=function(section='chats',query=''){simplifiedMeHome(section,query);if(section==='me'){const main=$('.wx-main');main.querySelectorAll('.wx-cell,.wx-gap').forEach(el=>el.remove());const app=$('.wx-app');app.querySelectorAll('.wx-root-menu-action').forEach(el=>el.remove());const headMenu=app.querySelector('.app-head>span');if(headMenu)headMenu.replaceChildren()}};
+wxHome=function(section='chats',query=''){
+  simplifiedMeHome(section,query);
+  if(section!=='me') return;
+  const app=$('.wx-app'), main=app.querySelector('.wx-main'), person=wxMe();
+  app.classList.add('wx-own-page');
+  app.querySelector('.app-head>span').replaceChildren();
+  const contacts=state.story.contacts||[];
+  const details=()=>modal('<h2>'+esc(person.name||'我')+'</h2><p>微信号：'+esc(person.wxid||'未设置')+'</p><p>'+esc(person.signature||'')+'</p>');
+  main.innerHTML='<section class="own-card">'+wxAvatar(person.name||'我')+'<div><button class="own-name"></button><p></p><div class="own-pills"><button></button><button></button></div></div><button class="own-code" aria-label="个人资料">⚿</button></section>';
+  const card=main.firstElementChild;
+  const name=card.querySelector('.own-name');
+  name.textContent=person.name||'我';
+  name.onclick=details;
+  card.querySelector('.own-code').innerHTML='<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor"><path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM11 10v4h3v3h3v-5h-2"/></svg>';
+  card.querySelector('.own-code').onclick=details;
+  card.querySelector('p').textContent='微信号：'+(person.wxid||'未设置')+'　›';
+  const [status,friends]=card.querySelectorAll('.own-pills button');
+  status.textContent=person.status||'＋ 状态';
+  status.onclick=()=>{modal('<h2>我的状态</h2><input id="ownStatus" aria-label="状态" maxlength="40"><button class="primary" id="ownSave">完成</button>');$('#ownStatus').value=person.status||'';$('#ownSave').onclick=()=>{person.status=$('#ownStatus').value.trim();$('#modal').close();save();wxHome('me')}};
+  friends.textContent=contacts.length+' 个朋友';
+  friends.onclick=()=>wxHome('contacts');
+  const menus=[
+    ['服务','#26ad78','M3 11a9 8 0 1 1 5 7l-4 2 1-5 M7 10l3 3 7-5'],
+    ['收藏','#e5aa41','M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10',wxFavorites],
+    ['朋友圈','#318aca','M2 4h20v16H2z M2 16l7-6 5 5 3-3 5 4',wxMoments],
+    ['作品','#30a7c9','M3 7h13v15H3z M6 4h13v15 M9 1h13v15'],
+    ['小店与卡包','#e78065','M2 10l3-7h14l3 7q-2 4-5 1-3 4-5 0-3 4-5 0-3 3-5-1z M5 15q7 12 14 0'],
+    ['表情','#eaba31','M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0z M7 14q5 8 10 0z M8 8v2 M16 8v2'],
+    ['设置','#3386bf','M9 3l1-2h4l1 3 3 1 3 1 1 4-2 2 1 4-3 3-3-1-2 4h-4l-1-4-4-1-2-3 2-3-1-4 3-2z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0z',wxAbout]
+  ];
+  menus.forEach(([label,color,path,action],index)=>{
+    const button=document.createElement('button');
+    button.className='own-row';
+    if([0,1,6].includes(index))button.classList.add('own-group');
+    button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="'+color+'" stroke-width="1.6"><path d="'+path+'"/></svg><span>'+label+'</span><i>›</i>';
+    button.onclick=action||(()=>modal('<h2>'+label+'</h2><p>暂无记录</p>'));
+    main.append(button);
+  });
+};
 
 function photoSwipeTarget(order,index,direction){const position=order.indexOf(index),next=position+direction;return position<0||next<0||next>=order.length?null:order[next]}
 const swipePhotoBase=openPhoto;
@@ -2452,6 +2662,25 @@ function showNoteReadPage(note){
 openNoteStory=function(index){ensureStory();const note=state.story.memos[index];if(note)showNoteReadPage(note)};
 openNoteDetail=function(){showNoteReadPage({title:state.title,text:state.notes||state.message,time:state.date})};
 
+// Delegate to the list so search results have the same right-click actions.
+document.addEventListener('contextmenu',event=>{
+  const row=event.target.closest('.wx-chat-list [data-chat-index]');
+  if(!row) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const index=Number(row.dataset.chatIndex);
+  const chat=state.story.chats[index];
+  if(!chat) return;
+  const query=document.querySelector('#wxSearch')?.value||'';
+  modal('<h2>'+esc(wxChatTitle(chat))+'</h2><button class="primary" id="rowOpen">进入聊天</button><button class="secondary" id="rowPin">'+(chat.pinned?'取消置顶':'置顶聊天')+'</button>');
+  $('#rowOpen').onclick=()=>{$('#modal').close();openStoryChat(index)};
+  $('#rowPin').onclick=()=>{
+    chat.pinned=!chat.pinned;
+    $('#modal').close();
+    save();
+    wxHome('chats',query);
+  };
+},true);
 state=readProject();ensureStory();
 panel();render();
 restoreMediaProject();
