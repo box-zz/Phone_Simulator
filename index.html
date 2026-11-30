@@ -1023,7 +1023,118 @@ body.editor-studio.immersive:not(.published) .viewport:has(.cal-float){
 #screen .cal-bottom-actions{
   box-shadow:0 5px 18px rgba(0,0,0,.065),0 1px 4px rgba(0,0,0,.025);
 }
-</style>
+
+.lock-notices{position:absolute;top:300px;bottom:135px;left:12px;right:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;overflow:auto;overscroll-behavior:contain;padding:5px 0;touch-action:pan-y}
+.lock-notice{display:flex;flex-shrink:0;gap:10px;width:100%;padding:13px;border:1px solid #ffffff38;border-radius:23px;background:#f3f3f1c9;color:#171717;text-align:left;box-shadow:0 3px 12px #0001;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.notice-icon{width:34px;height:34px;flex-shrink:0;background:#07c160;color:white;border-radius:8px;display:grid;place-items:center}
+.notice-body{min-width:0;flex:1;display:grid;gap:2px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.notice-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#5a5a60}
+.notice-body strong{font-size:14px;font-weight:600}
+
+/* Glass notification surfaces retain readable text over the wallpaper. */
+#screen .lock-notice{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:25px;
+  background:linear-gradient(125deg,rgba(255,255,255,.46),rgba(255,255,255,.22) 50%,rgba(255,255,255,.36));
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+  backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 1px rgba(255,255,255,.2),0 5px 18px rgba(0,0,0,.09);
+  color:#15151a;
+}
+#screen .lock-notice::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(170deg,rgba(255,255,255,.3),transparent 30%,transparent 70%,rgba(255,255,255,.12));
+  z-index:-1;
+}
+#screen .lock-notice:hover{background-color:rgba(255,255,255,.12)}
+#screen .lock-notice .notice-meta{color:rgba(20,20,28,.66)}
+#screen .lock-notice .notice-body{text-shadow:0 1px 1px rgba(255,255,255,.2)}
+#screen .lock-notice .notice-icon{box-shadow:inset 0 1px 1px #ffffff55,0 2px 5px #00000014}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  #screen .lock-notice{background:rgba(245,245,247,.92)}
+}
+@media(prefers-reduced-transparency:reduce){
+  #screen .lock-notice{background:rgba(245,245,247,.96);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+#screen .notice-icon{background:transparent;overflow:hidden}
+.notice-icon svg{display:block;width:100%;height:100%;border-radius:8px}
+.notice-icon-preview{display:inline-block;width:34px;height:34px;margin:8px 0}
+.notice-icon-preview svg{width:100%;height:100%;border-radius:8px}
+
+#screen .lock-notice{align-items:center}
+#screen .notice-body{position:relative;padding-top:0}
+#screen .notice-meta{position:absolute;top:0;right:0;display:block;font-size:11px;line-height:20px}
+#screen .notice-body strong{padding-right:76px;min-height:20px}
+#screen .notice-meta time{white-space:nowrap}
+#screen .notice-meta{display:none}#screen .notice-body strong{padding-right:0}
+#screen .lock-view{padding-top:74px}
+#screen .lock-symbol{display:none}
+#screen .lock-date{font-size:18px;line-height:1.35;font-weight:550;color:#f5ffff;letter-spacing:.15px;margin:0 14px 1px}
+#screen .lock-time{
+  font-family:"Simulator SF",var(--ios-type)!important;
+  font-size:112px;
+  font-weight:650;
+  line-height:1;
+  letter-spacing:-5px;
+  font-variant-numeric:tabular-nums;
+  color:#defbff;
+  background:linear-gradient(120deg,#e1fff6 8%,#b7e8ff 35%,#8bbdff 64%,#e1f5ff 92%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.5px rgba(239,255,255,.48);
+  text-shadow:0 1px 1px #ffffff50,0 3px 5px #143b7230;
+  padding:0 10px 8px;
+}
+#screen .lock-message{margin-top:8px;color:#f4ffff}
+#screen .lock-actions{left:48px;right:48px;bottom:55px}
+#screen .lock-actions button{
+  width:52px;height:52px;padding:14px;
+  background:linear-gradient(135deg,#b4f5ff35,#7caaff20 55%,#e7faff28);
+  border:1px solid #d9faff55;
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:inset 0 1px 1px #ffffff60,inset 0 -1px 2px #b3dfff30,0 4px 12px #07245317;
+  color:#f3fdff;
+}
+#screen .lock-actions button[aria-pressed="true"]{background:#f3ffffdc;color:#17446c}
+#screen .lock-actions button svg{stroke-width:2.2}
+
+#screen .lock-time{
+  color:rgba(255,255,255,.52);
+  background:linear-gradient(135deg,rgba(255,255,255,.78) 3%,rgba(255,255,255,.26) 34%,rgba(255,255,255,.46) 62%,rgba(255,255,255,.16) 82%,rgba(255,255,255,.65));
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  -webkit-text-stroke:.65px rgba(255,255,255,.52);
+  text-shadow:0 1px 1px rgba(255,255,255,.23),0 3px 6px rgba(0,0,0,.1);
+}
+#screen .lock-date,#screen .lock-message{color:rgba(255,255,255,.94)}
+
+#screen .lock-actions button{
+  pointer-events:none;
+  cursor:default;
+  transition:none;
+  opacity:1;
+}
+#screen .lock-actions button:active{transform:none}
+
+#screen .lock-actions button:hover{background-color:rgba(255,255,255,.15);cursor:pointer}
+#screen .lock-actions button:active{transform:scale(.91);background-color:rgba(255,255,255,.26)}
+
+#screen .lock-time{
+  -webkit-text-stroke:0;
+  text-shadow:0 1px 2px rgba(255,255,255,.2),0 3px 6px rgba(0,0,0,.08);
+}
+#screen .pass-foot button[hidden]{display:none}</style>
 <script id="studioScript">const $ = selector => document.querySelector(selector);
 let photoWidgetSource='',photoWidgetPage=null;
 function pickWidgetPhoto(photos,previous){
@@ -1125,7 +1236,7 @@ function field(label,key,type='text'){return `<label class="field" for="field-${
 function toggle(label,key){return `<label class="toggle-row">${label}<input type="checkbox" data-toggle="${key}" ${state[key]?'checked':''}></label>`}
 function panel(){
   let html='';
-  if(mode==='appearance')html=`<div class="section-title">壁纸 <small>WALLPAPER</small></div><div class="hint">曜石、雾蓝、流金。以光影与曲面，留住一座岛。</div><div class="walls">${wallClasses.map((c,i)=>`<button class="wall ${c} ${state.wall===i&&!state.wallImage?'selected':''}" style="background-image:${wallpaperImage(i)}" aria-label="${['曜石光环','雾蓝褶光','流金弧面'][i]}壁纸" onclick="chooseWall(${i})"></button>`).join('')}</div><button class="upload" onclick="uploadImage('wall')">＋ 上传自己的壁纸</button><div class="hint">JPG、PNG、WebP · 建议使用竖屏图片</div>${toggle('桌面壁纸模糊','blur')}${toggle('显示天气与照片小组件','widgets')}${toggle('显示音乐灵动岛','musicIsland')}<div class="divider"></div><div class="section-title">锁屏信息 <small>LOCK SCREEN</small></div><div class="row"><div>${field('显示时间','time','time')}</div><div>${field('显示日期','date')}</div></div>${field('锁屏寄语','message')}<div class="divider"></div><div class="section-title">手机密码 <small>PASSCODE</small></div><label class="field" for="field-passcode">解锁密码（4–6 位数字）</label><input id="field-passcode" data-field="passcode" type="password" inputmode="numeric" autocomplete="off" value="${esc(state.passcode)}" placeholder="留空则不启用密码"><div class="hint">设置后，解锁手机需要输入密码；清空即关闭密码解锁。</div><div class="divider"></div><div class="section-title">天气小组件 <small>WIDGET</small></div><div class="row"><div>${field('城市','city')}</div><div>${field('温度 °C','temperature','number')}</div></div><div class="note">♧ 修改会自动保存在本地。<br>手机采用 393 × 852 画布，等比呈现桌面细节。</div>`;
+  if(mode==='appearance')html=`<div class="section-title">壁纸 <small>WALLPAPER</small></div><div class="hint">曜石、雾蓝、流金。以光影与曲面，留住一座岛。</div><div class="walls">${wallClasses.map((c,i)=>`<button class="wall ${c} ${state.wall===i&&!state.wallImage?'selected':''}" style="background-image:${wallpaperImage(i)}" aria-label="${['曜石光环','雾蓝褶光','流金弧面'][i]}壁纸" onclick="chooseWall(${i})"></button>`).join('')}</div><button class="upload" onclick="uploadImage('wall')">＋ 上传自己的壁纸</button><div class="hint">JPG、PNG、WebP · 建议使用竖屏图片</div>${toggle('桌面壁纸模糊','blur')}${toggle('显示天气与照片小组件','widgets')}${toggle('显示音乐灵动岛','musicIsland')}<div class="divider"></div><div class="section-title">锁屏信息 <small>LOCK SCREEN</small></div><div class="row"><div>${field('显示时间','time','time')}</div><div>${field('显示日期','date')}</div></div><div class="divider"></div><div class="section-title">手机密码 <small>PASSCODE</small></div><label class="field" for="field-passcode">解锁密码（4–6 位数字）</label><input id="field-passcode" data-field="passcode" type="text" inputmode="numeric" autocomplete="off" value="${esc(state.passcode)}" placeholder="留空则不启用密码"><div class="hint">设置后，解锁手机需要输入密码；清空即关闭密码解锁。</div><div class="divider"></div><div class="section-title">天气小组件 <small>WIDGET</small></div><div class="row"><div>${field('城市','city')}</div><div>${field('温度 °C','temperature','number')}</div></div><div class="note">♧ 修改会自动保存在本地。<br>手机采用 393 × 852 画布，等比呈现桌面细节。</div>`;
   if(mode==='apps')html=`<div class="section-title">桌面应用 <small>HOME SCREEN</small></div><p class="hint">选择故事中的应用。应用按顺序排满第一页后，自动放到第二页；第二页可通过左右滑动或页码圆点访问。</p><div class="app-options">${editableApps.map(name=>`<label class="app-option"><span class="mini-icon">${APP[name].group?iconSvg('设置'):iconSvg(name)}</span><span>${name}<div class="option-description">${APP[name].group?'应用文件夹':''}</div></span><input type="checkbox" data-app="${name}" ${state.apps.includes(name)?'checked':''}></label>`).join('')}</div><div class="note">电话、信息和 Safari 固定在 Dock。微信启用时，也会显示在 Dock 中。</div>`;
   if(mode==='content')html=`<div class="section-title">微信聊天 <small>STORY</small></div>${field('聊天对象','contact')}<label class="field" for="messageInput">消息内容</label><textarea id="messageInput" rows="3" placeholder="写下故事的下一句…"></textarea><div class="row"><div><label class="field" for="sender">发送方</label><select id="sender"><option value="other">对方</option><option value="me">我</option></select></div><div style="display:flex;align-items:flex-end"><button class="primary" style="width:100%;font-size:11px" onclick="addMessage()">＋ 添加消息</button></div></div><div class="message-list">${state.messages.map((m,i)=>`<div class="message-entry"><span>${m.me?'我':'对方'}：${esc(m.text)}</span><button aria-label="删除消息 ${i+1}" onclick="removeMessage(${i})">×</button></div>`).join('')||'<div class="empty-editor">还没有消息，从一句问候开始。</div>'}</div><div class="divider"></div><div class="section-title">相册素材 <span class="count">${state.photos.length} 张</span></div><button class="upload" onclick="uploadImage('photo')">＋ 添加照片</button><div class="photo-thumbs">${state.photos.map((src,i)=>`<button class="thumbnail-remove" aria-label="移除照片 ${i+1}" onclick="removePhoto(${i})"><img src="${src}" alt="照片 ${i+1}"><span>×</span></button>`).join('')}</div><div class="hint">桌面照片小组件会随机展示相册照片，每次回到桌面换一张。</div><div class="divider"></div><div class="section-title">备忘录内容</div><label class="field" for="notes">写下故事的线索</label><textarea id="notes" data-field="notes" rows="3">${esc(state.notes)}</textarea><div class="content-actions"><button onclick="document.getElementById(&quot;importInput&quot;).click()">导入备份</button><button onclick="backup()">导出备份</button></div>`;
   $('#panel').innerHTML=html;
@@ -1169,18 +1280,26 @@ function render(){
 }
 function renderIsland(){const music=state.musicIsland&&page==='home';const island=$('#island');island.className='island'+(music?' music':'')+(islandExpanded?' expanded':'');island.innerHTML=(music||islandExpanded?'<span class="cover">♫</span>':'')+(islandExpanded?`<span class="island-copy"><b>${esc(state.title)}</b>故事模式 · 正在探索</span>`:'')+(music?'<span class="wave"><i></i><i></i><i></i><i></i><i></i></span>':'')}
 function toggleIsland(){islandExpanded=!islandExpanded;renderIsland()}
-function lockMarkup(){return `<div class="lock-view"><svg class="lock-symbol" viewBox="0 0 24 26" aria-hidden="true"><rect x="5" y="11" width="14" height="13" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div class="lock-date">${esc(state.date)}</div><div class="lock-time">${esc(state.time)}</div><div class="lock-message">${esc(state.message)}</div><div class="lock-actions"><button aria-label="手电筒" onclick="toggleFlash(this)">${smallSvg('<path d="M8 3h8v6l-2 3v9h-4v-9L8 9zM8 7h8M11 14h2"/>')}</button></div><button class="unlock" onclick="attemptUnlock()">轻点或向上滑动解锁</button></div>`}
+function lockMarkup(){return `<div class="lock-view"><svg class="lock-symbol" viewBox="0 0 24 26" aria-hidden="true"><rect x="5" y="11" width="14" height="13" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div class="lock-date">${esc(state.date)}</div><div class="lock-time">${esc(state.time)}</div><div class="lock-actions"><button aria-label="手电筒" onclick="lockShortcutFeedback(this)">${smallSvg('<path d="M8 3h8v6l-2 3v9h-4v-9L8 9zM8 7h8M11 14h2"/>')}</button><button aria-label="相机" onclick="lockShortcutFeedback(this)">${smallSvg('<path d="M3 7h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="14" r="4"/>')}</button></div><button class="unlock" onclick="attemptUnlock()">轻点解锁</button></div>`}
 let passActive=false,passInput='';
 function passLen(){return state.passcode.length||4}
 function attemptUnlock(){if(!state.passcode){setScreen('home');return}showPasscode()}
 function showPasscode(){passActive=true;passInput='';renderPass()}
 function hidePasscode(){passActive=false;passInput='';document.querySelectorAll('.pass-view').forEach(e=>e.remove());const lv=document.querySelector('.lock-view');if(lv)lv.style.visibility=''}
 function renderPass(){
+  const existing=document.querySelector('.pass-view');
+  if(passActive&&existing){
+    existing.classList.remove('err');
+    existing.querySelectorAll('.pass-dot').forEach((dot,index)=>dot.classList.toggle('on',index<passInput.length));
+    const remove=existing.querySelector('[aria-label="删除一位"]');
+    if(remove)remove.hidden=!passInput;
+    return;
+  }
   document.querySelectorAll('.pass-view').forEach(e=>e.remove());
   if(!passActive)return;
   const keys=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['0','+']];
   const view=document.createElement('div');view.className='pass-view';
-  view.innerHTML=`<div class="pass-title">输入密码</div><div class="pass-dots">${Array.from({length:passLen()},(_,i)=>`<span class="pass-dot${i<passInput.length?' on':''}"></span>`).join('')}</div><div class="pass-pad">${keys.map(([n,s])=>`<button class="pass-key${n==='0'?' wide':''}" onclick="passDigit('${n}')"><span class="num">${n}</span>${s?`<span class="sub">${s}</span>`:''}</button>`).join('')}</div><div class="pass-foot"><button onclick="passCancel()">取消</button>${passInput?`<button onclick="passDelete()" aria-label="删除一位">${smallSvg('<path d="M20 5H9l-6 7 6 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6m0-6-6 6"/>')}</button>`:''}</div>`;
+  view.innerHTML=`<div class="pass-title">输入密码</div><div class="pass-dots">${Array.from({length:passLen()},(_,i)=>`<span class="pass-dot${i<passInput.length?' on':''}"></span>`).join('')}</div><div class="pass-pad">${keys.map(([n,s])=>`<button class="pass-key${n==='0'?' wide':''}" onclick="passDigit('${n}')"><span class="num">${n}</span>${s?`<span class="sub">${s}</span>`:''}</button>`).join('')}</div><div class="pass-foot"><button onclick="passCancel()">取消</button>${`<button onclick="passDelete()" aria-label="删除一位" ${passInput?'':'hidden'}>${smallSvg('<path d="M20 5H9l-6 7 6 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6m0-6-6 6"/>')}</button>`}</div>`;
   $('#display').appendChild(view);
   const lv=document.querySelector('.lock-view');if(lv)lv.style.visibility='hidden';
 }
@@ -1212,7 +1331,10 @@ function homeMarkup(){
 function setScreen(next){page=next;if(next==='lock')homePage=0;render()}
 function changeHomePage(index){page='home';homePage=index;render()}
 function goHome(){if(page==='lock'){attemptUnlock();return}if($('#screen').classList.contains('in-app')){render();return}if(homePage){changeHomePage(0);return}islandExpanded=false;renderIsland()}
-function toggleFlash(button){const on=button.dataset.on!=='true';button.dataset.on=String(on);button.style.background=on?'#fff':'#1118';button.style.color=on?'#111':'white'}
+function lockShortcutFeedback(button){
+  button.animate([{transform:'scale(.92)',backgroundColor:'rgba(255,255,255,.3)'},{transform:'scale(1)'}],{duration:200,easing:'ease-out'});
+}
+function toggleFlash(button){const on=button.dataset.on!=='true';button.dataset.on=String(on);button.setAttribute('aria-pressed',String(on))}
 function clearApp(){document.querySelectorAll('.app-page,.folder-overlay,.cal-float').forEach(e=>e.remove());$('#screen').classList.remove('in-app')}
 function showApp(title,body,extraClass=''){
   clearApp();islandExpanded=false;renderIsland();$('#screen').classList.add('in-app');
@@ -1771,14 +1893,15 @@ function exportPage(){
 }
 $('#importInput').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{const raw=JSON.parse(await file.text());if(typeof raw.title!=='string'||!Array.isArray(raw.apps)||!Array.isArray(raw.messages)||!Array.isArray(raw.photos))throw Error();stopMusic();state=normalizeProject(raw);homePage=0;save();panel();toast('项目已导入')}catch{toast('无法读取此项目备份，请选择光岛导出的 JSON 文件')}event.target.value=''};
 let swipeStart=null;
-$('#screen').addEventListener('pointerdown',event=>{if($('#screen').classList.contains('in-app'))return;swipeStart={x:event.clientX,y:event.clientY}});
-$('#screen').addEventListener('pointerup',event=>{if(!swipeStart)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;if($('#screen').classList.contains('in-app'))return;if(page==='lock'&&dy < -30){attemptUnlock();return}if(page==='home'&&Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.3){changeHomePage(dx<0?1:0)}});
+$('#screen').addEventListener('pointerdown',event=>{if(event.target.closest('.lock-notices')){swipeStart=null;return}if($('#screen').classList.contains('in-app'))return;swipeStart={x:event.clientX,y:event.clientY}});
+$('#screen').addEventListener('pointerup',event=>{if(!swipeStart)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;if($('#screen').classList.contains('in-app'))return;if(page==='lock'){return}if(page==='home'&&Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.3){changeHomePage(dx<0?1:0)}});
 $('#screen').addEventListener('pointercancel',()=>{swipeStart=null});
 document.addEventListener('keydown',event=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||$('#modal').open)return;if(event.key==='Escape'){if($('#screen').classList.contains('in-app'))closeApp();else if(!isPublished)exitPreview()}if(event.key==='ArrowRight'&&page==='home')changeHomePage(1);if(event.key==='ArrowLeft'&&page==='home')changeHomePage(0)});
 if(isPublished){document.body.classList.add('immersive','published');sizeViewer();page='lock';$('#stageCaption').textContent='光岛 · 轻点解锁，探索这个小世界'}
 
 // Editable story collections. Stored with the project and embedded in exports.
 const storySchemas={
+notifications:{label:'锁屏消息',fields:[['app','应用'],['title','发送人 / 标题'],['text','正文','area'],['time','时间（现在 / 5分钟前）'],['hidden','隐藏正文预览','check'],['disabled','暂不显示','check']]},
  chats:{label:'聊天',fields:[['contact','联系人'],['members','群成员（用顿号分隔）'],['tone','语气设定'],['pinned','置顶','check'],['group','群聊','check'],['muted','消息免打扰','check'],['unread','未读数','number'],['draft','聊天草稿'],['announcement','群公告','area'],['chatBackground','聊天背景（直接上传）'],['reminder','提醒','check']]},
  chatLines:{label:'聊天消息',fields:[['chat','所属聊天名称'],['sender','发送者（我或人物名）'],['text','消息内容','area'],['time','消息时间']]},
  noteFolders:{label:'文件夹',fields:[['name','名称']]},memos:{label:'备忘录',fields:[['folder','文件夹（留空为备忘录）'],['title','标题'],['kind','类型（待办 / 碎碎念 / 未发送）'],['text','正文','area'],['done','已完成','check'],['time','时间（可编辑，如 2026/7/18 21:30）']]},
@@ -1823,13 +1946,13 @@ function wxChatIndexFor(name){ensureStory();let i=state.story.chats.findIndex(c=
 function wxPersonByContact(ci){const c=state.story.contacts[ci];if(!c)return wxHome('contacts');wxPerson(wxChatIndexFor(c.name))}
 function storyImagePicker(row,key,multi){const list=state.story.avatars||[];const getSrc=n=>(list[Number(n)-1]||state.photos[Number(n)-1]||'');const wrap=document.createElement('div');const render=()=>{const vals=String(row[key]||'').split(/[,，、]/).map(s=>s.trim()).filter(Boolean);wrap.innerHTML=vals.map((n,ni)=>{const src=getSrc(n);return src?'<span style="position:relative;display:inline-block;margin:0 10px 8px 0"><img src="'+src+'" alt="图片" style="width:64px;height:64px;object-fit:cover;border-radius:8px;display:block"><button type="button" class="plain" data-delimg="'+ni+'" style="position:absolute;top:-7px;right:-7px;background:#fff;border-radius:50%;padding:0 6px;box-shadow:0 1px 3px #0003;font-size:11px;line-height:18px">✕</button></span>':''}).join('')+'<button type="button" class="plain" data-addimg="1">＋ 上传图片</button>'};render();wrap.onclick=e=>{if(e.target.dataset.addimg!=null){const input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.multiple=!!multi;input.onchange=async()=>{try{const files=[...input.files];if(!files.length)return;for(const f of files){const img=await prepareImage(f,512);if(!Array.isArray(state.story.avatars))state.story.avatars=[];state.story.avatars.push(img);const vals=String(row[key]||'').split(/[,，、]/).map(s=>s.trim()).filter(Boolean);vals.push(String(state.story.avatars.length));row[key]=vals.join(',')}save();panel()}catch(err){toast(err.message)}};input.click()}if(e.target.dataset.delimg!=null){const vals=String(row[key]||'').split(/[,，、]/).map(s=>s.trim()).filter(Boolean);vals.splice(+e.target.dataset.delimg,1);row[key]=vals.join(',');save();panel()}};return wrap}
 function ensureStory(){if(state.story)return;state.story={avatars:[],contacts:[{name:state.contact,remark:state.contact==='林间晚风'?'什么':state.contact,avatar:'',wxid:'',region:'',signature:'',tags:'',phone:'',source:'',videoName:'',friendPhoto:'',memo:'',starred:false,blocked:false,hideMoments:false,hideMine:false}],chats:[{contact:state.contact,members:'',tone:'自然、熟悉',pinned:true,group:false,muted:false,unread:'',draft:'',announcement:'',chatBackground:'',reminder:false}],profile:[{avatar:'',name:'我',wxid:'',signature:'',region:'',status:''}],chatLines:state.messages.map(m=>({chat:state.contact,sender:m.me?'我':state.contact,text:m.text,time:''})),memos:[{title:'夏日记事',kind:'碎碎念',text:state.notes,done:false}],events:[],calls:[],tracks:[],journal:[],searches:[]}}
-let storySection='contacts',storyApp='';const storyAppGroups=[['微信',['contacts','moments','profile']],['天气',[]],['备忘录',['memos']],['手记',['journal']],['电话',['calls']],['短信',[]],['音乐',['tracks']],['Safari',['searches']]];const originalPanel=panel;
+let storySection='contacts',storyApp='';const storyAppGroups=[['锁屏消息',['notifications']],['微信',['contacts','moments','profile']],['天气',[]],['备忘录',['memos']],['手记',['journal']],['电话',['calls']],['短信',[]],['音乐',['tracks']],['Safari',['searches']]];const originalPanel=panel;
 panel=function(){if(mode!=='content'){originalPanel();return}ensureStory();
 if(!storyApp){$('#panel').innerHTML='<div class="section-title">故事内容 <small>STORY EDITOR</small></div><p class="hint">先选择应用，再进入其中的细节模块填写。</p><div class="story-apps">'+storyAppGroups.map(([app,keys])=>'<button class="story-app" onclick="storyApp=&quot;'+app+'&quot;;storySection=&quot;'+keys[0]+'&quot;;panel()"><b>'+esc(app)+'</b><span>'+keys.map(k=>storySchemas[k]?storySchemas[k].label:k).join(' · ')+'</span><i>'+keys.reduce((a,k)=>a+(state.story[k]?state.story[k].length:0),0)+' 条记录</i></button>').join('')+'</div>';return}
 const found=storyAppGroups.find(g=>g[0]===storyApp),groupKeys=found?found[1]:Object.keys(storySchemas);if(groupKeys.indexOf(storySection)<0)storySection=groupKeys[0];
 const schema=storySchemas[storySection];$('#panel').innerHTML='<div class="section-title">故事内容 <small>STORY EDITOR</small></div><button class="plain" style="margin:0 0 10px" onclick="storyApp=&quot;&quot;;panel()">‹ 返回应用列表</button><p class="hint">当前应用：'+esc(storyApp)+' · 选择模块直接填写，内容随草稿保存、备份和导出。</p><div class="story-tabs">'+groupKeys.map(key=>'<button class="'+(key===storySection?'selected':'')+'" onclick="storySection=&quot;'+key+'&quot;;panel()">'+storySchemas[key].label+'</button>').join('')+'</div>'+'<p class="hint">'+(storySection==='chatLines'?'所属聊天从下拉框中选择。':storySection==='tracks'?'编辑故事中的音乐记录，当前不提供音频播放。':'可添加多条记录；展开卡片即可修改。')+'</p><div class="story-records">'+state.story[storySection].map((row,i)=>'<details class="story-record" '+(i===state.story[storySection].length-1?'open':'')+'><summary>'+esc(row.name||row.title||row.text||row.caption||'记录 '+(i+1)).slice(0,60)+'</summary>'+schema.fields.map(([key,label,type])=>type==='check'?'<label class="toggle-row">'+label+'<input type="checkbox" data-story="'+i+'" data-key="'+key+'" '+(row[key]?'checked':'')+'></label>':'<label class="field">'+label+'</label>'+(type==='area'?'<textarea rows="3" data-story="'+i+'" data-key="'+key+'">'+esc(row[key]||'')+'</textarea>':'<input type="'+(type==='number'?'number':'text')+'" data-story="'+i+'" data-key="'+key+'" value="'+esc(row[key]||'')+'">')).join('')+'<button class="plain" onclick="state.story[storySection].splice('+i+',1);save();panel()">删除记录</button></details>').join('')+'</div><button class="primary" style="width:100%;margin-top:14px" onclick="addStoryRow()">＋ 添加'+schema.label+'</button><button class="upload" onclick="previewStory()">在手机中查看</button><div class="content-actions"><button onclick="backup()">导出备份</button><button onclick="document.getElementById(&quot;importInput&quot;).click()">导入备份</button></div>';document.querySelectorAll('[data-story]').forEach(e=>e.oninput=()=>{state.story[storySection][+e.dataset.story][e.dataset.key]=e.type==='checkbox'?e.checked:e.value;save();previewStory()})};
 function addStoryRow(){ensureStory();const row={};storySchemas[storySection].fields.forEach(([k,,t])=>row[k]=t==='check'?false:'');state.story[storySection].push(row);save();panel()}
-function previewStory(){const map={contacts:'微信',chats:'微信',chatLines:'微信',profile:'微信',moments:'微信',favorites:'微信',memos:'备忘录',events:'日历',calls:'电话',tracks:'音乐',journal:'手记',searches:'Safari'};page='home';openApp(map[storySection])}
+function previewStory(){if(storySection==='notifications'){setScreen('lock');return}const map={contacts:'微信',chats:'微信',chatLines:'微信',profile:'微信',moments:'微信',favorites:'微信',memos:'备忘录',events:'日历',calls:'电话',tracks:'音乐',journal:'手记',searches:'Safari'};page='home';openApp(map[storySection])}
 const originalOpenApp=openApp;
 function storyCard(title,sub,text){return '<div class="ios-card"><b>'+esc(title)+'</b><p>'+esc(sub)+'</p><div style="white-space:pre-wrap;line-height:1.7">'+esc(text)+'</div></div>'}
 openApp=function(name){ensureStory();const st=state.story;
@@ -3035,6 +3158,69 @@ document.addEventListener('contextmenu',event=>{
     wxHome('chats',query);
   };
 },true);
+
+const noticeEnsure=ensureStory;
+ensureStory=function(){noticeEnsure();state.story.notifications ||= []};
+const noticeLock=lockMarkup;
+lockMarkup=function(){
+  const cards=(state.story?.notifications||[]).filter(n=>!n.disabled).map(n=>'<button class="lock-notice"><span class="notice-icon">'+iconSvg(APP[n.app]?n.app:'微信')+'</span><span class="notice-body"><span class="notice-meta"><time>'+esc(n.time||'现在')+'</time></span><strong>'+esc(n.title||'新消息')+'</strong><span>'+esc(n.hidden?'一条新通知':n.text||'')+'</span></span></button>').join('');
+  return noticeLock().replace('<div class="lock-actions">','<div class="lock-notices">'+cards+'</div><div class="lock-actions">');
+};
+document.addEventListener('click',event=>{
+  if(!event.target.closest('.lock-notice'))return;
+  event.stopPropagation();
+  attemptUnlock();
+},true);
+
+
+const noticeApplicationEnsure=ensureStory;
+ensureStory=function(){
+  noticeApplicationEnsure();
+  state.story.notifications.forEach(row=>{
+    if(!row.app)row.app=APP[row.icon]?row.icon:'微信';
+  });
+};
+const noticeApplicationPanel=panel;
+panel=function(){
+  noticeApplicationPanel();
+  if(mode!=='content'||storySection!=='notifications')return;
+  document.querySelectorAll('#panel [data-key="app"]').forEach(input=>{
+    const row=state.story.notifications[Number(input.dataset.story)];
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','应用');
+    const names=Object.keys(APP);
+    if(row.app&&!names.includes(row.app))names.unshift(row.app);
+    names.forEach(name=>select.add(new Option(name,name)));
+    select.value=row.app||'微信';
+    const preview=document.createElement('span');
+    preview.className='notice-icon-preview';
+    const update=()=>{preview.innerHTML=iconSvg(APP[row.app]?row.app:'微信')};
+    select.onchange=()=>{
+      row.app=select.value;
+      delete row.icon;
+      update();
+      save();
+      setScreen('lock');
+    };
+    input.replaceWith(select,preview);
+    update();
+  });
+};
+
+let lockTapStart=null;
+$('#screen').addEventListener('pointerdown',event=>{
+  lockTapStart=page==='lock'&&!passActive&&!$('#screen').classList.contains('in-app')
+    ?{x:event.clientX,y:event.clientY}:null;
+});
+$('#screen').addEventListener('click',event=>{
+  const start=lockTapStart;
+  lockTapStart=null;
+  if(page!=='lock'||passActive||$('#screen').classList.contains('in-app'))return;
+  if(event.target.closest('button,input,textarea,select,a,.pass-view'))return;
+  if(start&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>12)return;
+  attemptUnlock();
+});
+$('#screen').addEventListener('pointercancel',()=>{lockTapStart=null});
 state=readProject();ensureStory();
 panel();render();
 restoreMediaProject();
