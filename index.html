@@ -1849,7 +1849,11 @@ function sizeViewer(){
     return;
   }
   const viewport = $('.viewport');
-  const scale = Math.min(1, viewport.clientHeight / 852, viewport.clientWidth / 393);
+  // A mobile keyboard changes viewport height, not the phone's type scale.
+  const mobile = window.matchMedia('(pointer:coarse)').matches;
+  const scale = mobile
+    ? Math.min(1, viewport.clientWidth / 393)
+    : Math.min(1, viewport.clientHeight / 852, viewport.clientWidth / 393);
   if(scale <= 0) return;
   const style = document.body.style;
   style.setProperty('--viewer-scale', scale);
