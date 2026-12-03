@@ -1134,7 +1134,13 @@ body.editor-studio.immersive:not(.published) .viewport:has(.cal-float){
   -webkit-text-stroke:0;
   text-shadow:0 1px 2px rgba(255,255,255,.2),0 3px 6px rgba(0,0,0,.08);
 }
-#screen .pass-foot button[hidden]{display:none}</style>
+#screen .pass-foot button[hidden]{display:none}
+#screen .cal-controls svg.cal-tool-icon,
+#screen #calView svg.cal-tool-icon{
+  width:25px!important;
+  height:25px!important;
+}
+</style>
 <script id="studioScript">const $ = selector => document.querySelector(selector);
 let photoWidgetSource='',photoWidgetPage=null;
 function pickWidgetPhoto(photos,previous){
